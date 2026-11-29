@@ -2,860 +2,130 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Neon Snake - Điều Khiển WASD + Space Turbo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điều Khiển Tiến / Lùi - Realtime Control</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Tùy chỉnh giao diện Arcade Neon */
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #090d16;
-            color: #e2e8f0;
-            overflow-x: hidden;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .font-arcade {
-            font-family: 'Chakra Petch', sans-serif;
-        }
-
-        /* Hiệu ứng phát sáng Neon */
-        .neon-border {
-            box-shadow: 0 0 15px rgba(16, 185, 129, 0.25), inset 0 0 15px rgba(16, 185, 129, 0.1);
-            border: 2px solid rgba(16, 185, 129, 0.5);
-        }
-
-        .neon-border-turbo {
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.5), inset 0 0 20px rgba(245, 158, 11, 0.2);
-            border: 2px solid rgba(245, 158, 11, 0.85);
-        }
-
-        .neon-text-green {
-            text-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
-        }
-
-        .neon-text-amber {
-            text-shadow: 0 0 12px rgba(245, 158, 11, 0.85);
-        }
-
-        /* Nút bấm cơ học 3D */
-        .key-cap {
-            transition: all 0.08s ease;
-            box-shadow: 0 4px 0 #1e293b, 0 6px 10px rgba(0, 0, 0, 0.5);
-        }
-
-        .key-cap:active, .key-cap.active {
-            transform: translateY(4px);
-            box-shadow: 0 0px 0 #1e293b, 0 2px 4px rgba(0, 0, 0, 0.5);
-        }
-
-        .key-cap-turbo:active, .key-cap-turbo.active {
-            background-color: #d97706;
-            border-color: #fbbf24;
-            color: #ffffff;
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.8);
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            border-radius: 0.75rem;
+            background-color: #0b1120;
+            color: #f1f5f9;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+<body class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
 
-    <!-- Header: Tiêu đề & Bảng điểm -->
-    <header class="w-full max-w-2xl flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-            </div>
+    <!-- Thẻ điều khiển chính -->
+    <main class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+        
+        <!-- Header & Trạng thái kết nối -->
+        <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="font-arcade text-xl sm:text-2xl font-bold tracking-wider text-white neon-text-green">
-                    NEON SNAKE <span class="text-emerald-400 text-sm align-top">WASD</span>
-                </h1>
-                <p class="text-xs text-slate-400">Điều khiển 4 hướng (W/A/S/D) &amp; Space tăng tốc</p>
-            </div>
-        </div>
-
-        <!-- Bảng điểm & Trạng thái tốc độ -->
-        <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
-            <!-- Chỉ báo tốc độ -->
-            <div id="speedBadge" class="px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center gap-2 transition-all duration-150">
-                <span id="speedDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="speedText" class="font-arcade text-xs sm:text-sm font-semibold text-emerald-300">BÌNH THƯỜNG</span>
-            </div>
-
-            <!-- Điểm hiện tại -->
-            <div class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-center min-w-[78px]">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Điểm</div>
-                <div id="scoreDisplay" class="font-arcade text-lg sm:text-xl font-bold text-white leading-tight">0</div>
-            </div>
-
-            <!-- Điểm cao nhất -->
-            <div class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 border border-amber-500/30 text-center min-w-[78px]">
-                <div class="text-[10px] uppercase tracking-wider text-amber-400/80">Kỷ lục</div>
-                <div id="highScoreDisplay" class="font-arcade text-lg sm:text-xl font-bold text-amber-400 leading-tight">0</div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Khu vực chính: Sân chơi Canvas -->
-    <main class="relative w-full max-w-[520px] aspect-square flex items-center justify-center my-auto">
-        <div id="boardContainer" class="relative w-full h-full rounded-2xl bg-slate-950 neon-border transition-all duration-150 p-1">
-            <canvas id="gameCanvas"></canvas>
-
-            <!-- Màn hình phủ Bắt đầu / Tạm dừng / Thua cuộc -->
-            <div id="overlayScreen" class="absolute inset-0 rounded-2xl bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10 transition-opacity duration-200">
-                <div id="overlayBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold uppercase tracking-widest mb-3">
-                    Sẵn sàng xuất phát
-                </div>
-                <h2 id="overlayTitle" class="font-arcade text-3xl sm:text-4xl font-bold text-white mb-2 neon-text-green">
-                    RẮN SĂN MỒI
-                </h2>
-                <p id="overlaySubtitle" class="text-sm text-slate-300 max-w-xs mb-6 leading-relaxed">
-                    Điều khiển rắn di chuyển 4 hướng:<br>
-                    <span class="text-emerald-400 font-semibold">[W]</span> Lên &bull;
-                    <span class="text-sky-400 font-semibold">[A]</span> Trái &bull;
-                    <span class="text-purple-400 font-semibold">[S]</span> Xuống &bull;
-                    <span class="text-rose-400 font-semibold">[D]</span> Phải<br>
-                    Giữ <span class="text-amber-400 font-semibold">[SPACE]</span> để kích hoạt Turbo!
+                <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Điều Khiển Thiết Bị</h1>
+                <p class="text-xs text-slate-400 mt-0.5 font-mono truncate max-w-[230px]" title="https://abcd-18f52-default-rtdb.asia-southeast1.firebasedatabase.app/tien-lui.json">
+                    Node: /tien-lui
                 </p>
+            </div>
 
-                <button id="startBtn" class="px-7 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-arcade font-bold text-base sm:text-lg tracking-wide shadow-lg shadow-emerald-500/30 transition-all cursor-pointer">
-                    BẮT ĐẦU CHƠI
-                </button>
+            <button id="refreshBtn" title="Tải lại trạng thái hiện tại" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-300 transition-all cursor-pointer">
+                <svg id="refreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Màn hình hiển thị trạng thái hiện tại -->
+        <div id="statusCard" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-6 mb-6 flex flex-col items-center justify-center text-center transition-all duration-300">
+            <div class="relative flex items-center justify-center mb-3">
+                <span id="statusPing" class="hidden absolute inline-flex h-12 w-12 rounded-full bg-emerald-400 opacity-30 animate-ping"></span>
+                <div id="statusCircle" class="w-12 h-12 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center transition-all duration-300">
+                    <svg id="powerIcon" class="w-6 h-6 text-slate-400 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v9m6.364-6.364a9 9 0 11-12.728 0" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Trạng thái hiện tại</div>
+            <div id="statusLabel" class="text-2xl sm:text-3xl font-bold text-slate-300 mt-1 transition-colors duration-300">
+                ĐANG TẢI...
+            </div>
+            <div id="rawValueBadge" class="mt-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-400">
+                Giá trị JSON: null
+            </div>
+        </div>
+
+        <!-- Hai nút điều khiển BẬT / TẮT -->
+        <div class="grid grid-cols-2 gap-3.5 mb-5">
+            <!-- Nút BẬT (gửi true) -->
+            <button id="btnOn" class="group relative py-4 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border-2 border-emerald-500/50 hover:border-emerald-400 text-emerald-300 font-bold text-base sm:text-lg flex flex-col items-center justify-center gap-1 shadow-lg shadow-emerald-950/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 group-hover:scale-125 transition-transform"></span>
+                    BẬT
+                </span>
+                <span class="text-[11px] font-mono font-normal text-emerald-400/80">Gửi: true</span>
+            </button>
+
+            <!-- Nút TẮT (gửi false) -->
+            <button id="btnOff" class="group relative py-4 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 border-2 border-rose-500/50 hover:border-rose-400 text-rose-300 font-bold text-base sm:text-lg flex flex-col items-center justify-center gap-1 shadow-lg shadow-rose-950/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 group-hover:scale-125 transition-transform"></span>
+                    TẮT
+                </span>
+                <span class="text-[11px] font-mono font-normal text-rose-400/80">Gửi: false</span>
+            </button>
+        </div>
+
+        <!-- Thông báo phản hồi & Nhật ký thao tác -->
+        <div id="feedbackBox" class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3 text-xs text-slate-400 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+                <span id="feedbackText" class="truncate">Sẵn sàng gửi lệnh tới máy chủ...</span>
+                <span id="timestampText" class="text-[11px] text-slate-500 shrink-0 font-mono">--:--:--</span>
+            </div>
+            <div id="requestDetail" class="text-[11px] font-mono text-slate-500 truncate">
+                Phương thức: fetch(URL, { method: 'PUT', body: ... })
             </div>
         </div>
     </main>
 
-    <!-- Bảng điều khiển ảo & Hướng dẫn phím tắt -->
-    <footer class="w-full max-w-2xl mt-3 flex flex-col gap-3">
-        <!-- Nút điều khiển trên màn hình (Hỗ trợ chuột & cảm ứng + Hiển thị trực quan phím đang nhấn) -->
-        <div class="flex flex-col items-center justify-center gap-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
-            <!-- Cụm phím chữ T ngược: W ở trên, A - S - D ở hàng dưới -->
-            <div class="grid grid-cols-3 gap-2 w-full max-w-[330px]">
-                <div></div>
-                <button id="btnUp" aria-label="Hướng lên trên" class="key-cap py-2 px-3 rounded-xl bg-slate-800 border border-slate-600 hover:border-emerald-400 text-slate-200 flex flex-col items-center justify-center cursor-pointer">
-                    <span class="font-arcade text-base font-bold text-emerald-400">W</span>
-                    <span class="text-[11px] text-slate-400">↑ Lên</span>
-                </button>
-                <div></div>
-
-                <button id="btnLeft" aria-label="Hướng sang trái" class="key-cap py-2 px-3 rounded-xl bg-slate-800 border border-slate-600 hover:border-sky-400 text-slate-200 flex flex-col items-center justify-center cursor-pointer">
-                    <span class="font-arcade text-base font-bold text-sky-400">A</span>
-                    <span class="text-[11px] text-slate-400">← Trái</span>
-                </button>
-
-                <button id="btnDown" aria-label="Hướng xuống dưới" class="key-cap py-2 px-3 rounded-xl bg-slate-800 border border-slate-600 hover:border-purple-400 text-slate-200 flex flex-col items-center justify-center cursor-pointer">
-                    <span class="font-arcade text-base font-bold text-purple-400">S</span>
-                    <span class="text-[11px] text-slate-400">↓ Xuống</span>
-                </button>
-
-                <button id="btnRight" aria-label="Hướng sang phải" class="key-cap py-2 px-3 rounded-xl bg-slate-800 border border-slate-600 hover:border-rose-400 text-slate-200 flex flex-col items-center justify-center cursor-pointer">
-                    <span class="font-arcade text-base font-bold text-rose-400">D</span>
-                    <span class="text-[11px] text-slate-400">→ Phải</span>
-                </button>
-            </div>
-
-            <!-- Hàng dưới: Phím Space (Giữ để chạy nhanh), Tạm dừng & Chơi lại -->
-            <div class="flex items-center justify-center gap-2 w-full max-w-[369px] mt-1">
-                <button id="btnSpace" aria-label="Giữ để tăng tốc" class="key-cap key-cap-turbo flex-[2] py-2.5 px-3 rounded-xl bg-slate-800 border border-amber-500/50 text-amber-300 flex items-center justify-center gap-1.5 cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
-                    </svg>
-                    <span class="font-arcade text-xs sm:text-sm font-bold tracking-wider">SPACE (TĂNG TỐC)</span>
-                </button>
-
-                <button id="pauseBtn" title="Tạm dừng / Tiếp tục (Phím P hoặc Esc)" class="key-cap flex-1 py-2.5 px-2.5 rounded-xl bg-slate-800 border border-slate-600 hover:border-slate-400 text-slate-300 font-arcade text-xs font-semibold cursor-pointer">
-                    TẠM DỪNG
-                </button>
-
-                <button id="restartBtn" title="Chơi lại từ đầu (Phím R)" class="key-cap flex-1 py-2.5 px-2.5 rounded-xl bg-slate-800 border border-slate-600 hover:border-emerald-400 text-emerald-300 font-arcade text-xs font-semibold cursor-pointer">
-                    CHƠI LẠI
-                </button>
-            </div>
-        </div>
-
-        <!-- Giải thích trực quan cơ chế điều khiển -->
-        <div class="text-center text-xs text-slate-400 px-2">
-            Điều khiển: <span class="text-emerald-400 font-semibold">W</span> (Lên) &bull;
-            <span class="text-sky-400 font-semibold">A</span> (Trái) &bull;
-            <span class="text-purple-400 font-semibold">S</span> (Xuống) &bull;
-            <span class="text-rose-400 font-semibold">D</span> (Phải) &bull;
-            Giữ <span class="text-amber-400 font-semibold">Space</span> để chạy nhanh (không thể quay ngược đầu 180°).
-        </div>
-    </footer>
-
     <script>
-        /**
-         * TRÒ CHƠI CON RẮN - CƠ CHẾ ĐIỀU KHIỂN 4 HƯỚNG TUYỆT ĐỐI (ABSOLUTE WASD)
-         * - W (hoặc Mũi tên Lên): Hướng lên trên (dx = 0, dy = -1)
-         * - S (hoặc Mũi tên Xuống): Hướng xuống dưới (dx = 0, dy = 1)
-         * - A (hoặc Mũi tên Trái): Hướng sang trái (dx = -1, dy = 0)
-         * - D (hoặc Mũi tên Phải): Hướng sang phải (dx = 1, dy = 0)
-         * - Chặn quay đầu 180 độ: Lên <-> Xuống bị chặn, Trái <-> Phải bị chặn.
-         * - Space (giữ): Kích hoạt chế độ Turbo tăng gấp đôi tốc độ di chuyển.
-         */
+// ... existing code ... -->
+        const feedbackText = document.getElementById('feedbackText');
+        const timestampText = document.getElementById('timestampText');
+        const requestDetail = document.getElementById('requestDetail');
 
-        // Lấy các phần tử DOM
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const boardContainer = document.getElementById('boardContainer');
-        const overlayScreen = document.getElementById('overlayScreen');
-        const overlayBadge = document.getElementById('overlayBadge');
-        const overlayTitle = document.getElementById('overlayTitle');
-        const overlaySubtitle = document.getElementById('overlaySubtitle');
-        const startBtn = document.getElementById('startBtn');
-        const pauseBtn = document.getElementById('pauseBtn');
-        const restartBtn = document.getElementById('restartBtn');
+        let isSending = false;
+// ... existing code ... -->
+        async function sendBooleanState(boolValue) {
+            if (isSending) return;
+            setLoading(true);
+            const payload = JSON.stringify(boolValue);
+            setFeedback(`Đang gửi giá trị ${payload}...`, 'info');
+            requestDetail.textContent = `PUT /tien-lui.json | Body: ${payload}`;
 
-        const scoreDisplay = document.getElementById('scoreDisplay');
-        const highScoreDisplay = document.getElementById('highScoreDisplay');
-        const speedBadge = document.getElementById('speedBadge');
-        const speedDot = document.getElementById('speedDot');
-        const speedText = document.getElementById('speedText');
-
-        // Nút bấm ảo trên màn hình
-        const btnUp = document.getElementById('btnUp');
-        const btnLeft = document.getElementById('btnLeft');
-        const btnDown = document.getElementById('btnDown');
-        const btnRight = document.getElementById('btnRight');
-        const btnSpace = document.getElementById('btnSpace');
-
-        // Cấu hình lưới trò chơi (21x21 ô giúp rắn có điểm xuất phát chính giữa)
-        const GRID_SIZE = 21;
-        let cellSize = 20;
-
-        // Tốc độ di chuyển (mili-giây mỗi bước)
-        const BASE_STEP_MS = 140;   // Tốc độ bình thường
-        const TURBO_STEP_MS = 65;   // Tốc độ khi giữ Space (nhanh hơn gấp ~2.15 lần)
-
-        // Trạng thái trò chơi
-        let snake = [];
-        let dir = { x: 0, y: -1 };          // Hướng di chuyển thực tế trong tick hiện tại (Mặc định hướng lên)
-        let inputQueue = [];                // Hàng đợi hướng đi để kiểm tra chống quay đầu 180 độ chính xác
-        let food = { x: 10, y: 5 };
-        let score = 0;
-        let highScore = parseInt(localStorage.getItem('neon_snake_wasd_highscore')) || 0;
-        let gameState = 'START';            // 'START' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
-        let isTurbo = false;                // Trạng thái giữ Space để chạy nhanh
-        let lastFrameTime = 0;
-        let stepAccumulator = 0;
-        let foodPulse = 0;
-        let particles = [];                 // Hiệu ứng hạt khi ăn mồi
-        let turboTrails = [];               // Vệt sáng phía sau khi bật Turbo
-
-        // Cập nhật hiển thị kỷ lục ban đầu
-        highScoreDisplay.textContent = highScore;
-
-        /**
-         * Điều chỉnh kích thước Canvas sắc nét theo màn hình (Responsive + Retina)
-         */
-        function resizeCanvas() {
-            const rect = boardContainer.getBoundingClientRect();
-            const size = Math.floor(rect.width - 8); // Trừ phần padding viền
-            if (size <= 0) return;
-
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            cellSize = size / GRID_SIZE;
-
-            draw();
-        }
-        window.addEventListener('resize', resizeCanvas);
-
-        /**
-         * Khởi tạo ván chơi mới
-         */
-        function initGame() {
-            const mid = Math.floor(GRID_SIZE / 2);
-            // Rắn bắt đầu ở chính giữa sân, gồm 3 đốt xếp dọc hướng lên trên
-            snake = [
-                { x: mid, y: mid },
-                { x: mid, y: mid + 1 },
-                { x: mid, y: mid + 2 }
-            ];
-            dir = { x: 0, y: -1 };
-            inputQueue = [];
-            score = 0;
-            particles = [];
-            turboTrails = [];
-            stepAccumulator = 0;
-            setTurboState(false);
-
-            scoreDisplay.textContent = score;
-            pauseBtn.textContent = 'TẠM DỪNG';
-            spawnFood();
-
-            gameState = 'PLAYING';
-            overlayScreen.classList.add('opacity-0', 'pointer-events-none');
-            lastFrameTime = performance.now();
-        }
-
-        /**
-         * Sinh mồi ngẫu nhiên tại ô trống không trùng thân rắn
-         */
-        function spawnFood() {
-            let valid = false;
-            while (!valid) {
-                const candidate = {
-                    x: Math.floor(Math.random() * GRID_SIZE),
-                    y: Math.floor(Math.random() * GRID_SIZE)
-                };
-                valid = !snake.some(seg => seg.x === candidate.x && seg.y === candidate.y);
-                if (valid) {
-                    food = candidate;
-                }
-            }
-        }
-
-        /**
-         * Tạo hiệu ứng hạt nổ rực rỡ khi rắn ăn mồi
-         */
-        function createEatParticles(gridX, gridY) {
-            const centerX = (gridX + 0.5) * cellSize;
-            const centerY = (gridY + 0.5) * cellSize;
-            const colors = ['#f43f5e', '#fbbf24', '#34d399', '#38bdf8'];
-
-            for (let i = 0; i < 16; i++) {
-                const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
-                const speed = 1.5 + Math.random() * 3.5;
-                particles.push({
-                    x: centerX,
-                    y: centerY,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    size: 2.5 + Math.random() * 3,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    life: 1.0,
-                    decay: 0.03 + Math.random() * 0.02
+            try {
+                const response = await fetch(ENDPOINT_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: payload
                 });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: Máy chủ từ chối ghi dữ liệu`);
+                }
+
+                const result = await response.json();
+                renderState(result);
+                setFeedback(`Đã gửi thành công: ${result} (${result ? 'BẬT' : 'TẮT'})`, 'success');
+                requestDetail.textContent = `HTTP ${response.status} OK | PUT Body: ${payload}`;
+            } catch (error) {
+                console.error('Lỗi khi gửi dữ liệu:', error);
+                setFeedback(`Gửi thất bại: ${error.message}`, 'error');
+                requestDetail.textContent = `Lỗi PUT /tien-lui.json | Body: ${payload}`;
+            } finally {
+                setLoading(false);
             }
         }
-
-        /**
-         * Bật / Tắt chế độ tăng tốc Turbo (khi giữ / nhả phím Space)
-         */
-        function setTurboState(active) {
-            if (gameState !== 'PLAYING' && active) return;
-            if (isTurbo === active) return;
-
-            isTurbo = active;
-
-            if (isTurbo) {
-                boardContainer.classList.remove('neon-border');
-                boardContainer.classList.add('neon-border-turbo');
-                speedBadge.className = 'px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 flex items-center gap-2 transition-all duration-150';
-                speedDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
-                speedText.className = 'font-arcade text-xs sm:text-sm font-bold text-amber-300 neon-text-amber';
-                speedText.textContent = 'TURBO 2X';
-                btnSpace.classList.add('active');
-            } else {
-                boardContainer.classList.remove('neon-border-turbo');
-                boardContainer.classList.add('neon-border');
-                speedBadge.className = 'px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center gap-2 transition-all duration-150';
-                speedDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-                speedText.className = 'font-arcade text-xs sm:text-sm font-semibold text-emerald-300';
-                speedText.textContent = 'BÌNH THƯỜNG';
-                btnSpace.classList.remove('active');
-            }
-        }
-
-        /**
-         * XỬ LÝ CHUYỂN HƯỚNG TUYỆT ĐỐI (W / A / S / D) + CHẶN QUAY ĐẦU 180 ĐỘ:
-         * - 'UP'    (W): { x: 0, y: -1 } -> Bị chặn nếu hướng tham chiếu đang đi xuống (y === 1)
-         * - 'DOWN'  (S): { x: 0, y: 1 }  -> Bị chặn nếu hướng tham chiếu đang đi lên (y === -1)
-         * - 'LEFT'  (A): { x: -1, y: 0 } -> Bị chặn nếu hướng tham chiếu đang sang phải (x === 1)
-         * - 'RIGHT' (D): { x: 1, y: 0 }  -> Bị chặn nếu hướng tham chiếu đang sang trái (x === -1)
-         */
-        function queueDirection(directionKey) {
-            if (gameState !== 'PLAYING') return;
-
-            const dirMap = {
-                UP:    { x: 0, y: -1, btn: btnUp },
-                DOWN:  { x: 0, y: 1,  btn: btnDown },
-                LEFT:  { x: -1, y: 0, btn: btnLeft },
-                RIGHT: { x: 1, y: 0,  btn: btnRight }
-            };
-
-            const target = dirMap[directionKey];
-            if (!target) return;
-
-            flashButton(target.btn);
-
-            // Lấy hướng tham chiếu cuối cùng trong hàng đợi (hoặc hướng di chuyển thực tế hiện tại)
-            const refDir = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : dir;
-
-            // 1. Chặn quay đầu ngược chiều 180 độ (tổng hai vector đối nhau bằng {0, 0})
-            if (refDir.x + target.x === 0 && refDir.y + target.y === 0) {
-                return;
-            }
-
-            // 2. Bỏ qua nếu trùng với hướng đang đi sẵn
-            if (refDir.x === target.x && refDir.y === target.y) {
-                return;
-            }
-
-            // 3. Đưa vào hàng đợi tối đa 2 bước để xử lý mượt khi người chơi bấm góc cua nhanh
-            if (inputQueue.length < 2) {
-                inputQueue.push({ x: target.x, y: target.y });
-            }
-        }
-
-        /**
-         * Hiệu ứng nháy sáng nút bấm ảo trên giao diện
-         */
-        function flashButton(btnEl) {
-            if (!btnEl) return;
-            btnEl.classList.add('active');
-            setTimeout(() => btnEl.classList.remove('active'), 110);
-        }
-
-        /**
-         * Tạm dừng / Tiếp tục trò chơi
-         */
-        function togglePause() {
-            if (gameState === 'PLAYING') {
-                gameState = 'PAUSED';
-                setTurboState(false);
-                overlayBadge.textContent = 'Đang tạm dừng';
-                overlayBadge.className = 'px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold uppercase tracking-widest mb-3';
-                overlayTitle.textContent = 'TẠM DỪNG';
-                overlaySubtitle.innerHTML = 'Nhấn nút bên dưới hoặc phím <span class="text-emerald-400 font-semibold">[P]</span> để tiếp tục cuộc chơi.';
-                startBtn.textContent = 'TIẾP TỤC CHƠI';
-                pauseBtn.textContent = 'TIẾP TỤC';
-                overlayScreen.classList.remove('opacity-0', 'pointer-events-none');
-            } else if (gameState === 'PAUSED') {
-                gameState = 'PLAYING';
-                lastFrameTime = performance.now();
-                pauseBtn.textContent = 'TẠM DỪNG';
-                overlayScreen.classList.add('opacity-0', 'pointer-events-none');
-            }
-        }
-
-        /**
-         * Xử lý khi kết thúc ván chơi (Game Over)
-         */
-        function triggerGameOver() {
-            gameState = 'GAMEOVER';
-            setTurboState(false);
-
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('neon_snake_wasd_highscore', highScore);
-                highScoreDisplay.textContent = highScore;
-            }
-
-            overlayBadge.textContent = 'Va chạm!';
-            overlayBadge.className = 'px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-semibold uppercase tracking-widest mb-3';
-            overlayTitle.textContent = 'KẾT THÚC';
-            overlaySubtitle.innerHTML = `Bạn đạt được <span class="text-emerald-400 font-bold text-lg">${score}</span> điểm.<br>Kỷ lục hiện tại: <span class="text-amber-400 font-bold">${highScore}</span> điểm.<br><span class="text-xs text-slate-400 mt-1 inline-block">Nhấn Enter, R hoặc nút bên dưới để chơi lại</span>`;
-            startBtn.textContent = 'CHƠI LẠI';
-            overlayScreen.classList.remove('opacity-0', 'pointer-events-none');
-        }
-
-        /**
-         * Cập nhật logic mỗi bước di chuyển của rắn
-         */
-        function stepGame() {
-            // Lấy hướng mới hợp lệ từ hàng đợi nếu có và kiểm tra lại chống ngược chiều lần cuối
-            while (inputQueue.length > 0) {
-                const candidate = inputQueue.shift();
-                if (dir.x + candidate.x !== 0 || dir.y + candidate.y !== 0) {
-                    dir = candidate;
-                    break;
-                }
-            }
-
-            const head = snake[0];
-            const newHead = {
-                x: head.x + dir.x,
-                y: head.y + dir.y
-            };
-
-            // Kiểm tra va chạm tường
-            if (newHead.x < 0 || newHead.x >= GRID_SIZE || newHead.y < 0 || newHead.y >= GRID_SIZE) {
-                triggerGameOver();
-                return;
-            }
-
-            // Kiểm tra va chạm thân rắn (bỏ qua đốt đuôi cuối nếu không ăn mồi vì đuôi sẽ dịch chuyển)
-            const willEat = (newHead.x === food.x && newHead.y === food.y);
-            const bodyToCheck = willEat ? snake : snake.slice(0, -1);
-            if (bodyToCheck.some(seg => seg.x === newHead.x && seg.y === newHead.y)) {
-                triggerGameOver();
-                return;
-            }
-
-            // Nếu đang bật Turbo, lưu lại vệt sáng ở vị trí đầu & thân cũ
-            if (isTurbo) {
-                turboTrails.push({
-                    x: head.x,
-                    y: head.y,
-                    alpha: 0.55
-                });
-            }
-
-            // Thêm đầu mới
-            snake.unshift(newHead);
-
-            if (willEat) {
-                // Cộng điểm (Thưởng thêm +5 điểm nếu ăn mồi trong lúc đang tăng tốc Turbo!)
-                const pointsEarned = isTurbo ? 15 : 10;
-                score += pointsEarned;
-                scoreDisplay.textContent = score;
-
-                if (score > highScore) {
-                    highScore = score;
-                    highScoreDisplay.textContent = highScore;
-                    localStorage.setItem('neon_snake_wasd_highscore', highScore);
-                }
-
-                createEatParticles(food.x, food.y);
-                spawnFood();
-            } else {
-                // Xóa đốt đuôi nếu không ăn mồi
-                snake.pop();
-            }
-        }
-
-        /**
-         * Vẽ toàn bộ khung hình trò chơi lên Canvas
-         */
-        function draw() {
-            const width = GRID_SIZE * cellSize;
-            const height = GRID_SIZE * cellSize;
-
-            // 1. Nền tối sâu & Lưới tọa độ tinh tế
-            ctx.fillStyle = '#060a12';
-            ctx.fillRect(0, 0, width, height);
-
-            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
-            ctx.lineWidth = 1;
-            for (let i = 1; i < GRID_SIZE; i++) {
-                const pos = i * cellSize;
-                ctx.beginPath();
-                ctx.moveTo(pos, 0);
-                ctx.lineTo(pos, height);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(0, pos);
-                ctx.lineTo(width, pos);
-                ctx.stroke();
-            }
-
-            // 2. Vẽ vệt sáng Turbo (nếu có)
-            for (let i = turboTrails.length - 1; i >= 0; i--) {
-                const t = turboTrails[i];
-                ctx.fillStyle = `rgba(245, 158, 11, ${t.alpha * 0.45})`;
-                const pad = cellSize * 0.15;
-                ctx.beginPath();
-                ctx.roundRect(
-                    t.x * cellSize + pad,
-                    t.y * cellSize + pad,
-                    cellSize - pad * 2,
-                    cellSize - pad * 2,
-                    6
-                );
-                ctx.fill();
-
-                t.alpha -= 0.035;
-                if (t.alpha <= 0) {
-                    turboTrails.splice(i, 1);
-                }
-            }
-
-            // 3. Vẽ Mồi (Quả cầu năng lượng phát sáng nhịp đập)
-            foodPulse += 0.08;
-            const pulseScale = 1 + Math.sin(foodPulse) * 0.12;
-            const foodCenterX = (food.x + 0.5) * cellSize;
-            const foodCenterY = (food.y + 0.5) * cellSize;
-            const foodRadius = (cellSize * 0.36) * pulseScale;
-
-            ctx.save();
-            ctx.shadowColor = '#f43f5e';
-            ctx.shadowBlur = 14;
-            ctx.fillStyle = '#f43f5e';
-            ctx.beginPath();
-            ctx.arc(foodCenterX, foodCenterY, foodRadius, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Lõi sáng bên trong mồi
-            ctx.fillStyle = '#ffe4e6';
-            ctx.beginPath();
-            ctx.arc(foodCenterX - foodRadius * 0.25, foodCenterY - foodRadius * 0.25, foodRadius * 0.35, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            // 4. Vẽ Thân và Đầu Rắn
-            snake.forEach((segment, index) => {
-                const isHead = index === 0;
-                const x = segment.x * cellSize;
-                const y = segment.y * cellSize;
-                const pad = isHead ? cellSize * 0.06 : cellSize * 0.11;
-                const size = cellSize - pad * 2;
-
-                ctx.save();
-                if (isHead) {
-                    // Đầu rắn nổi bật với màu sáng và hiệu ứng phát sáng theo trạng thái Turbo
-                    ctx.shadowColor = isTurbo ? '#fbbf24' : '#34d399';
-                    ctx.shadowBlur = isTurbo ? 16 : 12;
-                    ctx.fillStyle = isTurbo ? '#fbbf24' : '#34d399';
-                } else {
-                    // Thân rắn chuyển sắc mượt mà từ đầu về đuôi
-                    const ratio = 1 - (index / (snake.length + 2)) * 0.55;
-                    if (isTurbo) {
-                        ctx.fillStyle = `rgba(245, 158, 11, ${ratio})`;
-                    } else {
-                        ctx.fillStyle = `rgba(16, 185, 129, ${ratio})`;
-                    }
-                }
-
-                ctx.beginPath();
-                ctx.roundRect(x + pad, y + pad, size, size, isHead ? 7 : 5);
-                ctx.fill();
-                ctx.restore();
-
-                // Vẽ chi tiết trực quan trên ĐẦU RẮN (Mắt, lưỡi & mũi tên chỉ hướng tiến)
-                if (isHead) {
-                    drawSnakeHeadDetails(x, y, cellSize, dir);
-                }
-            });
-
-            // 5. Vẽ các hạt hiệu ứng ăn mồi
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                ctx.globalAlpha = Math.max(0, p.life);
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 1.0;
-
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= p.decay;
-                if (p.life <= 0) {
-                    particles.splice(i, 1);
-                }
-            }
-        }
-
-        /**
-         * Vẽ mắt, lưỡi đỏ và mũi tên định hướng trên đầu rắn
-         * Giúp người chơi luôn nhận diện rõ đâu là bên TRÁI (A) và bên PHẢI (D) của con rắn
-         */
-        function drawSnakeHeadDetails(cellX, cellY, size, direction) {
-            const cx = cellX + size / 2;
-            const cy = cellY + size / 2;
-
-            // Tính góc xoay của đầu rắn dựa trên vector hướng
-            // Mặc định vẽ theo hướng đi LÊN (0, -1) là góc 0 rad
-            let angle = 0;
-            if (direction.x === 1 && direction.y === 0) angle = Math.PI / 2;
-            else if (direction.x === 0 && direction.y === 1) angle = Math.PI;
-            else if (direction.x === -1 && direction.y === 0) angle = -Math.PI / 2;
-
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(angle);
-
-            // 1. Lưỡi rắn thè nhẹ phía trước
-            const tongueFlick = Math.sin(performance.now() * 0.015) * (size * 0.06);
-            ctx.strokeStyle = '#fb7185';
-            ctx.lineWidth = Math.max(1.5, size * 0.07);
-            ctx.beginPath();
-            ctx.moveTo(0, -size * 0.42);
-            ctx.lineTo(0, -size * 0.62 - tongueFlick);
-            ctx.lineTo(-size * 0.08, -size * 0.70 - tongueFlick);
-            ctx.moveTo(0, -size * 0.62 - tongueFlick);
-            ctx.lineTo(size * 0.08, -size * 0.70 - tongueFlick);
-            ctx.stroke();
-
-            // 2. Hai mắt rắn nằm ở hai bên trái/phải phía trước đầu
-            const eyeOffsetX = size * 0.22;
-            const eyeOffsetY = -size * 0.14;
-            const eyeRadius = size * 0.11;
-
-            ctx.fillStyle = '#090d16';
-            ctx.beginPath();
-            ctx.arc(-eyeOffsetX, eyeOffsetY, eyeRadius, 0, Math.PI * 2);
-            ctx.arc(eyeOffsetX, eyeOffsetY, eyeRadius, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Con ngươi sáng
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(-eyeOffsetX, eyeOffsetY - eyeRadius * 0.25, eyeRadius * 0.42, 0, Math.PI * 2);
-            ctx.arc(eyeOffsetX, eyeOffsetY - eyeRadius * 0.25, eyeRadius * 0.42, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 3. Mũi tên chevron nhỏ chỉ hướng tiến ở giữa đầu rắn
-            ctx.strokeStyle = 'rgba(9, 13, 22, 0.75)';
-            ctx.lineWidth = Math.max(1.8, size * 0.08);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-size * 0.14, size * 0.16);
-            ctx.lineTo(0, size * 0.02);
-            ctx.lineTo(size * 0.14, size * 0.16);
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        /**
-         * Vòng lặp hoạt ảnh chính (60 FPS)
-         */
-        function gameLoop(timestamp) {
-            if (!lastFrameTime) lastFrameTime = timestamp;
-            const deltaTime = timestamp - lastFrameTime;
-            lastFrameTime = timestamp;
-
-            if (gameState === 'PLAYING') {
-                stepAccumulator += deltaTime;
-                const stepInterval = isTurbo ? TURBO_STEP_MS : BASE_STEP_MS;
-
-                while (stepAccumulator >= stepInterval) {
-                    stepGame();
-                    stepAccumulator -= stepInterval;
-                    if (gameState !== 'PLAYING') break;
-                }
-            }
-
-            draw();
-            requestAnimationFrame(gameLoop);
-        }
-
-        // ==================== LẮNG NGHE SỰ KIỆN BÀN PHÍM ====================
-        window.addEventListener('keydown', (e) => {
-            const key = e.key.toLowerCase();
-
-            // Ngăn cuộn trang khi bấm phím Space hoặc phím điều hướng
-            if (e.code === 'Space' || ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
-                e.preventDefault();
-            }
-
-            // Phím Space: Giữ để chạy nhanh (Turbo)
-            if (e.code === 'Space') {
-                if (gameState === 'START' || gameState === 'GAMEOVER') {
-                    initGame();
-                    return;
-                }
-                if (gameState === 'PLAYING') {
-                    setTurboState(true);
-                }
-                return;
-            }
-
-            // Tạm dừng với P hoặc Escape
-            if (key === 'p' || key === 'escape') {
-                if (gameState === 'PLAYING' || gameState === 'PAUSED') {
-                    togglePause();
-                }
-                return;
-            }
-
-            // Chơi lại nhanh bằng R (khi đang chơi hoặc Game Over) hoặc Enter (khi Start / Game Over)
-            if (key === 'r') {
-                initGame();
-                return;
-            }
-            if (key === 'enter' && (gameState === 'START' || gameState === 'GAMEOVER')) {
-                initGame();
-                return;
-            }
-
-            // Điều khiển 4 hướng W / A / S / D hoặc các phím Mũi tên (bỏ qua lặp phím giữ đè)
-            if (!e.repeat && gameState === 'PLAYING') {
-                if (key === 'w' || key === 'arrowup') {
-                    queueDirection('UP');
-                } else if (key === 's' || key === 'arrowdown') {
-                    queueDirection('DOWN');
-                } else if (key === 'a' || key === 'arrowleft') {
-                    queueDirection('LEFT');
-                } else if (key === 'd' || key === 'arrowright') {
-                    queueDirection('RIGHT');
-                }
-            }
-        });
-
-        window.addEventListener('keyup', (e) => {
-            if (e.code === 'Space') {
-                setTurboState(false);
-            }
-        });
-
-        // Tự động tắt Turbo nếu cửa sổ mất tiêu điểm (tránh kẹt phím Space)
-        window.addEventListener('blur', () => {
-            setTurboState(false);
-        });
-
-        // ==================== SỰ KIỆN NÚT BẤM TRÊN MÀN HÌNH ====================
-        startBtn.addEventListener('click', () => {
-            if (gameState === 'PAUSED') {
-                togglePause();
-            } else {
-                initGame();
-            }
-        });
-
-        pauseBtn.addEventListener('click', () => {
-            if (gameState === 'PLAYING' || gameState === 'PAUSED') {
-                togglePause();
-            }
-        });
-
-        restartBtn.addEventListener('click', () => {
-            initGame();
-        });
-
-        // Hỗ trợ chạm & nhấp chuột cho các nút ảo W, A, S, D
-        const bindVirtualDirection = (element, directionKey) => {
-            const handler = (e) => {
-                e.preventDefault();
-                queueDirection(directionKey);
-            };
-            element.addEventListener('mousedown', handler);
-            element.addEventListener('touchstart', handler, { passive: false });
-        };
-
-        bindVirtualDirection(btnUp, 'UP');
-        bindVirtualDirection(btnLeft, 'LEFT');
-        bindVirtualDirection(btnDown, 'DOWN');
-        bindVirtualDirection(btnRight, 'RIGHT');
-
-        // Nút giữ Space ảo trên màn hình
-        const startTurboTouch = (e) => {
-            e.preventDefault();
-            if (gameState === 'PLAYING') setTurboState(true);
-        };
-        const stopTurboTouch = (e) => {
-            e.preventDefault();
-            setTurboState(false);
-        };
-
-        btnSpace.addEventListener('mousedown', startTurboTouch);
-        btnSpace.addEventListener('touchstart', startTurboTouch, { passive: false });
-        window.addEventListener('mouseup', () => setTurboState(false));
-        btnSpace.addEventListener('touchend', stopTurboTouch);
-        btnSpace.addEventListener('touchcancel', stopTurboTouch);
-
-        // Khởi chạy ban đầu khi trang tải xong
-        window.onload = function () {
-            resizeCanvas();
-            requestAnimationFrame(gameLoop);
-        };
-    </script>
-</body>
-</html>
+// ... existing code ... -->
