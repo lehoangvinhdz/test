@@ -3,129 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Điều Khiển Tiến / Lùi - Realtime Control</title>
+    <title>Bật / Tắt</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0b1120;
-            color: #f1f5f9;
-        }
-    </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4 font-sans">
 
-    <!-- Thẻ điều khiển chính -->
-    <main class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
-        
-        <!-- Header & Trạng thái kết nối -->
-        <div class="flex items-center justify-between mb-6">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Điều Khiển Thiết Bị</h1>
-                <p class="text-xs text-slate-400 mt-0.5 font-mono truncate max-w-[230px]" title="https://abcd-18f52-default-rtdb.asia-southeast1.firebasedatabase.app/tien-lui.json">
-                    Node: /tien-lui
-                </p>
-            </div>
+    <div class="bg-white p-6 rounded-2xl shadow-md w-full max-w-xs text-center space-y-5">
+        <h1 class="text-lg font-bold text-slate-800">Điều khiển tiến - lùi</h1>
 
-            <button id="refreshBtn" title="Tải lại trạng thái hiện tại" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-300 transition-all cursor-pointer">
-                <svg id="refreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
+        <!-- 2 nút Bật và Tắt -->
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="guiDuLieu(true)" class="py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-semibold text-base transition cursor-pointer">
+                Bật
+            </button>
+            <button onclick="guiDuLieu(false)" class="py-3.5 rounded-xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-semibold text-base transition cursor-pointer">
+                Tắt
             </button>
         </div>
 
-        <!-- Màn hình hiển thị trạng thái hiện tại -->
-        <div id="statusCard" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-6 mb-6 flex flex-col items-center justify-center text-center transition-all duration-300">
-            <div class="relative flex items-center justify-center mb-3">
-                <span id="statusPing" class="hidden absolute inline-flex h-12 w-12 rounded-full bg-emerald-400 opacity-30 animate-ping"></span>
-                <div id="statusCircle" class="w-12 h-12 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center transition-all duration-300">
-                    <svg id="powerIcon" class="w-6 h-6 text-slate-400 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v9m6.364-6.364a9 9 0 11-12.728 0" />
-                    </svg>
-                </div>
-            </div>
-
-            <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Trạng thái hiện tại</div>
-            <div id="statusLabel" class="text-2xl sm:text-3xl font-bold text-slate-300 mt-1 transition-colors duration-300">
-                ĐANG TẢI...
-            </div>
-            <div id="rawValueBadge" class="mt-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-400">
-                Giá trị JSON: null
-            </div>
-        </div>
-
-        <!-- Hai nút điều khiển BẬT / TẮT -->
-        <div class="grid grid-cols-2 gap-3.5 mb-5">
-            <!-- Nút BẬT (gửi true) -->
-            <button id="btnOn" class="group relative py-4 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border-2 border-emerald-500/50 hover:border-emerald-400 text-emerald-300 font-bold text-base sm:text-lg flex flex-col items-center justify-center gap-1 shadow-lg shadow-emerald-950/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                <span class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 group-hover:scale-125 transition-transform"></span>
-                    BẬT
-                </span>
-                <span class="text-[11px] font-mono font-normal text-emerald-400/80">Gửi: true</span>
-            </button>
-
-            <!-- Nút TẮT (gửi false) -->
-            <button id="btnOff" class="group relative py-4 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 border-2 border-rose-500/50 hover:border-rose-400 text-rose-300 font-bold text-base sm:text-lg flex flex-col items-center justify-center gap-1 shadow-lg shadow-rose-950/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                <span class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 group-hover:scale-125 transition-transform"></span>
-                    TẮT
-                </span>
-                <span class="text-[11px] font-mono font-normal text-rose-400/80">Gửi: false</span>
-            </button>
-        </div>
-
-        <!-- Thông báo phản hồi & Nhật ký thao tác -->
-        <div id="feedbackBox" class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3 text-xs text-slate-400 flex flex-col gap-1.5">
-            <div class="flex items-center justify-between gap-2">
-                <span id="feedbackText" class="truncate">Sẵn sàng gửi lệnh tới máy chủ...</span>
-                <span id="timestampText" class="text-[11px] text-slate-500 shrink-0 font-mono">--:--:--</span>
-            </div>
-            <div id="requestDetail" class="text-[11px] font-mono text-slate-500 truncate">
-                Phương thức: fetch(URL, { method: 'PUT', body: ... })
-            </div>
-        </div>
-    </main>
+        <!-- Hiển thị trạng thái -->
+        <p id="trangThai" class="text-sm text-slate-500">Chưa có thao tác</p>
+    </div>
 
     <script>
-// ... existing code ... -->
-        const feedbackText = document.getElementById('feedbackText');
-        const timestampText = document.getElementById('timestampText');
-        const requestDetail = document.getElementById('requestDetail');
+        const URL = "https://abcd-18f52-default-rtdb.asia-southeast1.firebasedatabase.app/tien-lui.json";
+        const trangThaiEl = document.getElementById("trangThai");
 
-        let isSending = false;
-// ... existing code ... -->
-        async function sendBooleanState(boolValue) {
-            if (isSending) return;
-            setLoading(true);
-            const payload = JSON.stringify(boolValue);
-            setFeedback(`Đang gửi giá trị ${payload}...`, 'info');
-            requestDetail.textContent = `PUT /tien-lui.json | Body: ${payload}`;
-
+        // Hàm gửi true hoặc false bằng fetch() và PUT
+        async function guiDuLieu(giaTri) {
+            trangThaiEl.textContent = "Đang gửi...";
             try {
-                const response = await fetch(ENDPOINT_URL, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: payload
+                const res = await fetch(URL, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(giaTri)
                 });
 
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: Máy chủ từ chối ghi dữ liệu`);
-                }
+                if (!res.ok) throw new Error("Lỗi kết nối");
 
-                const result = await response.json();
-                renderState(result);
-                setFeedback(`Đã gửi thành công: ${result} (${result ? 'BẬT' : 'TẮT'})`, 'success');
-                requestDetail.textContent = `HTTP ${response.status} OK | PUT Body: ${payload}`;
-            } catch (error) {
-                console.error('Lỗi khi gửi dữ liệu:', error);
-                setFeedback(`Gửi thất bại: ${error.message}`, 'error');
-                requestDetail.textContent = `Lỗi PUT /tien-lui.json | Body: ${payload}`;
-            } finally {
-                setLoading(false);
+                const data = await res.json();
+                trangThaiEl.textContent = `Đã gửi: ${data} (${data ? "Bật" : "Tắt"})`;
+            } catch (err) {
+                trangThaiEl.textContent = "Gửi thất bại!";
             }
         }
-// ... existing code ... -->
+    </script>
+</body>
+</html>
