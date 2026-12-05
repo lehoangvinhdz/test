@@ -1,52 +1,30 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bật / Tắt</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <title>Điều khiển Cảnh báo</title>
 </head>
-<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4 font-sans">
+<body>
+  <button onclick="guiDuLieu(4)">Cảnh báo nhanh</button>
+  <button onclick="guiDuLieu(3)">Cảnh báo vừa</button>
+  <button onclick="guiDuLieu(2)">Cảnh báo nhẹ</button>
+  <button onclick="guiDuLieu(1)">Tắt cảnh báo</button>
 
-    <div class="bg-white p-6 rounded-2xl shadow-md w-full max-w-xs text-center space-y-5">
-        <h1 class="text-lg font-bold text-slate-800">Điều khiển tiến - lùi</h1>
+  <script>
+    const url = "https://project-8854269171695763538-default-rtdb.firebaseio.com/led.json";
 
-        <!-- 2 nút Bật và Tắt -->
-        <div class="grid grid-cols-2 gap-3">
-            <button onclick="guiDuLieu(true)" class="py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-semibold text-base transition cursor-pointer">
-                Bật
-            </button>
-            <button onclick="guiDuLieu(false)" class="py-3.5 rounded-xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-semibold text-base transition cursor-pointer">
-                Tắt
-            </button>
-        </div>
-
-        <!-- Hiển thị trạng thái -->
-        <p id="trangThai" class="text-sm text-slate-500">Chưa có thao tác</p>
-    </div>
-
-    <script>
-        const URL = "https://abcd-18f52-default-rtdb.asia-southeast1.firebasedatabase.app/tien-lui.json";
-        const trangThaiEl = document.getElementById("trangThai");
-
-        // Hàm gửi true hoặc false bằng fetch() và PUT
-        async function guiDuLieu(giaTri) {
-            trangThaiEl.textContent = "Đang gửi...";
-            try {
-                const res = await fetch(URL, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(giaTri)
-                });
-
-                if (!res.ok) throw new Error("Lỗi kết nối");
-
-                const data = await res.json();
-                trangThaiEl.textContent = `Đã gửi: ${data} (${data ? "Bật" : "Tắt"})`;
-            } catch (err) {
-                trangThaiEl.textContent = "Gửi thất bại!";
-            }
-        }
-    </script>
+    function guiDuLieu(giaTri) {
+      fetch(url, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(giaTri)
+      })
+      .then(response => response.json())
+      .then(data => console.log("Đã gửi thành công:", data))
+      .catch(error => console.error("Lỗi:", error));
+    }
+  </script>
 </body>
 </html>
