@@ -2,29 +2,87 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Điều khiển Cảnh báo</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 35px 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      width: 320px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 25px;
+      color: #333;
+      font-size: 22px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    button {
+      padding: 15px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-nhanh { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+    .btn-vua   { background: linear-gradient(45deg, #f7971e, #ffd200); color: #333; }
+    .btn-nhe   { background: linear-gradient(45deg, #11998e, #38ef7d); }
+    .btn-tat   { background: linear-gradient(45deg, #606c88, #3f4c6b); }
+
+    #trang-thai {
+      margin-top: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #444;
+      min-height: 20px;
+    }
+  </style>
 </head>
 <body>
-  <button onclick="guiDuLieu(4)">Cảnh báo nhanh</button>
-  <button onclick="guiDuLieu(3)">Cảnh báo vừa</button>
-  <button onclick="guiDuLieu(2)">Cảnh báo nhẹ</button>
-  <button onclick="guiDuLieu(1)">Tắt cảnh báo</button>
+
+  <div class="container">
+    <h2>Bảng Điều Khiển</h2>
+    <div class="btn-group">
+      <button class="btn-nhanh" onclick="guiDuLieu(4, 'Cảnh báo nhanh')">Cảnh báo nhanh</button>
+      <button class="btn-vua" onclick="guiDuLieu(3, 'Cảnh báo vừa')">Cảnh báo vừa</button>
+      <button class="btn-nhe" onclick="guiDuLieu(2, 'Cảnh báo nhẹ')">Cảnh báo nhẹ</button>
+      <button class="btn-tat" onclick="guiDuLieu(1, 'Tắt cảnh báo')">Tắt cảnh báo</button>
+    </div>
+    <div id="trang-thai">Sẵn sàng gửi lệnh</div>
+  </div>
 
   <script>
-    const url = "https://project-8854269171695763538-default-rtdb.firebaseio.com/led.json";
-
-    function guiDuLieu(giaTri) {
-      fetch(url, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(giaTri)
-      })
-      .then(response => response.json())
-      .then(data => console.log("Đã gửi thành công:", data))
-      .catch(error => console.error("Lỗi:", error));
-    }
-  </script>
-</body>
-</html>
+    const url = "
