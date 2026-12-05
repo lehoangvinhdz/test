@@ -16,7 +16,7 @@
     }
 
     .container {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       padding: 35px 40px;
       border-radius: 20px;
       box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
@@ -68,6 +68,7 @@
       font-weight: 600;
       color: #444;
       min-height: 20px;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -85,4 +86,34 @@
   </div>
 
   <script>
-    const url = "
+    const url = "https://project-8854269171695763538-default-rtdb.firebaseio.com/led.json";
+    const trangThai = document.getElementById("trang-thai");
+
+    async function guiDuLieu(giaTri, tenLenh) {
+      trangThai.style.color = "#007bff";
+      trangThai.innerText = "Đang gửi...";
+
+      try {
+        const response = await fetch(url, {
+          method: "PUT",
+          body: JSON.stringify(giaTri)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${data?.error || "Bị từ chối"}`);
+        }
+
+        trangThai.style.color = "#28a745";
+        trangThai.innerText = `Đã gửi: ${tenLenh} (${data})`;
+      } catch (error) {
+        trangThai.style.color = "#dc3545";
+        trangThai.innerText = `Lỗi: ${error.message}`;
+        console.error("Chi tiết lỗi:", error);
+      }
+    }
+  </script>
+
+</body>
+</html>
