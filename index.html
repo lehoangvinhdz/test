@@ -1,119 +1,182 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Điều khiển Cảnh báo</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điều Khiển Cảnh Báo LED</title>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
-    .container {
-      background: rgba(255, 255, 255, 0.92);
-      padding: 35px 40px;
-      border-radius: 20px;
-      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 15% 20%, #a8ff78 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, #78ffd6 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, #89f7fe 0%, transparent 50%),
+        linear-gradient(135deg, #e0f7fa 0%, #fce4ec 100%);
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
       text-align: center;
-      width: 320px;
     }
 
-    h2 {
-      margin-top: 0;
-      margin-bottom: 25px;
-      color: #333;
-      font-size: 22px;
+    h1 {
+      font-size: 1.35rem;
+      color: #0f172a;
+      margin-bottom: 6px;
     }
 
-    .btn-group {
+    .sub {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 22px;
+    }
+
+    .buttons {
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 12px;
     }
 
     button {
-      padding: 15px;
-      font-size: 16px;
-      font-weight: bold;
-      color: white;
+      width: 100%;
+      padding: 14px 18px;
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
     }
 
     button:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+      filter: brightness(1.04);
+      box-shadow: 0 12px 22px rgba(15, 23, 42, 0.18);
     }
 
     button:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
-    .btn-nhanh { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
-    .btn-vua   { background: linear-gradient(45deg, #f7971e, #ffd200); color: #333; }
-    .btn-nhe   { background: linear-gradient(45deg, #11998e, #38ef7d); }
-    .btn-tat   { background: linear-gradient(45deg, #606c88, #3f4c6b); }
+    .btn-nhanh {
+      background: linear-gradient(135deg, #ff3b30, #ff7847);
+    }
 
-    #trang-thai {
+    .btn-vua {
+      background: linear-gradient(135deg, #ff9500, #ffcc00);
+      color: #1e293b;
+    }
+
+    .btn-nhe {
+      background: linear-gradient(135deg, #00b09b, #96c93d);
+    }
+
+    .btn-tat {
+      background: linear-gradient(135deg, #475569, #1e293b);
+    }
+
+    .status-box {
       margin-top: 20px;
-      font-size: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: #444;
-      min-height: 20px;
+      color: #334155;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       word-break: break-word;
+    }
+
+    .status-box.ok {
+      color: #15803d;
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .status-box.err {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .status-box.busy {
+      color: #1d4ed8;
+      background: #eff6ff;
+      border-color: #bfdbfe;
     }
   </style>
 </head>
 <body>
+  <main class="panel">
+    <h1>Điều Khiển Cảnh Báo</h1>
+    <p class="sub">Gửi giá trị trực tiếp tới key <code>led</code></p>
 
-  <div class="container">
-    <h2>Bảng Điều Khiển</h2>
-    <div class="btn-group">
-      <button class="btn-nhanh" onclick="guiDuLieu(4, 'Cảnh báo nhanh')">Cảnh báo nhanh</button>
-      <button class="btn-vua" onclick="guiDuLieu(3, 'Cảnh báo vừa')">Cảnh báo vừa</button>
-      <button class="btn-nhe" onclick="guiDuLieu(2, 'Cảnh báo nhẹ')">Cảnh báo nhẹ</button>
-      <button class="btn-tat" onclick="guiDuLieu(1, 'Tắt cảnh báo')">Tắt cảnh báo</button>
+    <div class="buttons">
+      <button class="btn-nhanh" onclick="guiLenh(4, 'Cảnh báo nhanh')">Cảnh báo nhanh (4)</button>
+      <button class="btn-vua" onclick="guiLenh(3, 'Cảnh báo vừa')">Cảnh báo vừa (3)</button>
+      <button class="btn-nhe" onclick="guiLenh(2, 'Cảnh báo nhẹ')">Cảnh báo nhẹ (2)</button>
+      <button class="btn-tat" onclick="guiLenh(1, 'Tắt cảnh báo')">Tắt cảnh báo (1)</button>
     </div>
-    <div id="trang-thai">Sẵn sàng gửi lệnh</div>
-  </div>
+
+    <div id="status" class="status-box">Chờ bấm nút...</div>
+  </main>
 
   <script>
-    const url = "https://project-8854269171695763538-default-rtdb.firebaseio.com/led.json";
-    const trangThai = document.getElementById("trang-thai");
+    const FIREBASE_LED_URL = "https://project-8854269171695763538-default-rtdb.firebaseio.com/led.json";
+    const statusEl = document.getElementById("status");
 
-    async function guiDuLieu(giaTri, tenLenh) {
-      trangThai.style.color = "#007bff";
-      trangThai.innerText = "Đang gửi...";
+    function datTrangThai(loai, noiDung) {
+      statusEl.className = "status-box" + (loai ? " " + loai : "");
+      statusEl.textContent = noiDung;
+    }
+
+    async function guiLenh(giaTri, tenNut) {
+      datTrangThai("busy", `Đang gửi ${giaTri} (${tenNut})...`);
 
       try {
-        const response = await fetch(url, {
+        const res = await fetch(FIREBASE_LED_URL, {
           method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify(giaTri)
         });
 
-        const data = await response.json();
+        const data = await res.json();
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${data?.error || "Bị từ chối"}`);
+        if (!res.ok) {
+          throw new Error(data?.error || `HTTP ${res.status}`);
         }
 
-        trangThai.style.color = "#28a745";
-        trangThai.innerText = `Đã gửi: ${tenLenh} (${data})`;
-      } catch (error) {
-        trangThai.style.color = "#dc3545";
-        trangThai.innerText = `Lỗi: ${error.message}`;
-        console.error("Chi tiết lỗi:", error);
+        datTrangThai("ok", `Thành công: led = ${data} (${tenNut})`);
+      } catch (err) {
+        datTrangThai("err", `Lỗi gửi lệnh: ${err.message}`);
+        console.error(err);
       }
     }
   </script>
-
 </body>
 </html>
