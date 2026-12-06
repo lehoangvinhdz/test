@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Điều Khiển Cảnh Báo LED</title>
+  <title>Điều Khiển Góc Quay</title>
   <style>
     * {
       box-sizing: border-box;
@@ -27,9 +27,9 @@
     .panel {
       width: 100%;
       max-width: 360px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 24px;
       padding: 28px 24px;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
@@ -77,20 +77,20 @@
       transform: scale(0.97);
     }
 
-    .btn-nhanh {
+    .btn-90 {
       background: linear-gradient(135deg, #ff3b30, #ff7847);
     }
 
-    .btn-vua {
+    .btn-60 {
       background: linear-gradient(135deg, #ff9500, #ffcc00);
       color: #1e293b;
     }
 
-    .btn-nhe {
+    .btn-30 {
       background: linear-gradient(135deg, #00b09b, #96c93d);
     }
 
-    .btn-tat {
+    .btn-0 {
       background: linear-gradient(135deg, #475569, #1e293b);
     }
 
@@ -131,14 +131,14 @@
 </head>
 <body>
   <main class="panel">
-    <h1>Điều Khiển Cảnh Báo</h1>
-    <p class="sub">Gửi giá trị trực tiếp tới key <code>led</code></p>
+    <h1>Điều Khiển Góc Quay</h1>
+    <p class="sub">Gửi giá trị tới key <code>led</code></p>
 
     <div class="buttons">
-      <button class="btn-nhanh" onclick="guiLenh(4, 'Cảnh báo nhanh')">Cảnh báo nhanh (4)</button>
-      <button class="btn-vua" onclick="guiLenh(3, 'Cảnh báo vừa')">Cảnh báo vừa (3)</button>
-      <button class="btn-nhe" onclick="guiLenh(2, 'Cảnh báo nhẹ')">Cảnh báo nhẹ (2)</button>
-      <button class="btn-tat" onclick="guiLenh(1, 'Tắt cảnh báo')">Tắt cảnh báo (1)</button>
+      <button class="btn-90" onclick="guiLenh(4, 'Quay 90 độ')">Quay 90 độ (4)</button>
+      <button class="btn-60" onclick="guiLenh(3, 'Quay 60 độ')">Quay 60 độ (3)</button>
+      <button class="btn-30" onclick="guiLenh(2, 'Quay 30 độ')">Quay 30 độ (2)</button>
+      <button class="btn-0" onclick="guiLenh(1, 'Quay về 0 độ')">Quay về 0 độ (1)</button>
     </div>
 
     <div id="status" class="status-box">Chờ bấm nút...</div>
