@@ -1,182 +1,148 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Điều Khiển Góc Quay</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
+<style>
+  body { margin:0; overflow:hidden; background:#008080; }
 
-    body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 15% 20%, #a8ff78 0%, transparent 45%),
-        radial-gradient(circle at 85% 25%, #78ffd6 0%, transparent 45%),
-        radial-gradient(circle at 50% 90%, #89f7fe 0%, transparent 50%),
-        linear-gradient(135deg, #e0f7fa 0%, #fce4ec 100%);
-    }
+  .box {
+    position:absolute;
+    width:220px;
+    height:120px;
+    background:#fff;
+    border:2px solid #000;
+    box-shadow:4px 4px 0 #555;
+    font-family:Tahoma;
+    user-select:none;
+  }
 
-    .panel {
-      width: 100%;
-      max-width: 360px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 24px;
-      padding: 28px 24px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
-      text-align: center;
-    }
+  .title {
+    background:#000080;
+    color:#fff;
+    padding:4px;
+    font-size:13px;
+    cursor:move;
+  }
 
-    h1 {
-      font-size: 1.35rem;
-      color: #0f172a;
-      margin-bottom: 6px;
-    }
+  .content {
+    padding:10px;
+    font-size:13px;
+  }
 
-    .sub {
-      font-size: 0.85rem;
-      color: #64748b;
-      margin-bottom: 22px;
-    }
+  .btn {
+    position:absolute;
+    bottom:8px;
+    right:10px;
+    padding:2px 12px;
+    border:1px solid #000;
+    background:#ddd;
+    cursor:pointer;
+  }
 
-    .buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px 18px;
-      border: none;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: #ffffff;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.04);
-      box-shadow: 0 12px 22px rgba(15, 23, 42, 0.18);
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    .btn-90 {
-      background: linear-gradient(135deg, #ff3b30, #ff7847);
-    }
-
-    .btn-60 {
-      background: linear-gradient(135deg, #ff9500, #ffcc00);
-      color: #1e293b;
-    }
-
-    .btn-30 {
-      background: linear-gradient(135deg, #00b09b, #96c93d);
-    }
-
-    .btn-0 {
-      background: linear-gradient(135deg, #475569, #1e293b);
-    }
-
-    .status-box {
-      margin-top: 20px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #334155;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      word-break: break-word;
-    }
-
-    .status-box.ok {
-      color: #15803d;
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-    }
-
-    .status-box.err {
-      color: #b91c1c;
-      background: #fef2f2;
-      border-color: #fecaca;
-    }
-
-    .status-box.busy {
-      color: #1d4ed8;
-      background: #eff6ff;
-      border-color: #bfdbfe;
-    }
-  </style>
+   
+  #crash {
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#0000aa;
+    color:#fff;
+    font-family:Consolas, monospace;
+    padding:40px;
+    font-size:16px;
+    line-height:1.6;
+  }
+</style>
 </head>
 <body>
-  <main class="panel">
-    <h1>Điều Khiển Góc Quay</h1>
-    <p class="sub">Gửi giá trị tới key <code>led</code></p>
 
-    <div class="buttons">
-      <button class="btn-90" onclick="guiLenh(4, 'Quay 90 độ')">Quay 90 độ (4)</button>
-      <button class="btn-60" onclick="guiLenh(3, 'Quay 60 độ')">Quay 60 độ (3)</button>
-      <button class="btn-30" onclick="guiLenh(2, 'Quay 30 độ')">Quay 30 độ (2)</button>
-      <button class="btn-0" onclick="guiLenh(1, 'Quay về 0 độ')">Quay về 0 độ (1)</button>
-    </div>
+<div id="crash">
+  A problem has been detected and Windows has been shut down to prevent damage to your computer.<br><br>
 
-    <div id="status" class="status-box">Chờ bấm nút...</div>
-  </main>
+  The problem seems to be caused by the following file: SYSTEM32.dll<br><br>
 
-  <script>
-    const FIREBASE_LED_URL = "https://project-8854269171695763538-default-rtdb.firebaseio.com/led.json";
-    const statusEl = document.getElementById("status");
+  STOP: 0x0000009F (0x00000003, 0x00000001, 0x00000000, 0x00000000)<br><br>
 
-    function datTrangThai(loai, noiDung) {
-      statusEl.className = "status-box" + (loai ? " " + loai : "");
-      statusEl.textContent = noiDung;
+  Collecting data for crash dump...<br>
+  Initializing disk for crash dump...<br>
+  virus này không có thật <br>
+  Dumping physical memory to disk: 100%<br><br>
+
+  VIRUS CỦA VINH ĐÃ XÂM NHẬP-HOÀN TẤT.
+</div>
+
+<script>
+let speed = 400;
+let running = true;
+
+function makeDraggable(box, handle) {
+  let offsetX = 0, offsetY = 0;
+
+  handle.addEventListener("mousedown", (e) => {
+    offsetX = e.clientX - box.offsetLeft;
+    offsetY = e.clientY - box.offsetTop;
+
+    function move(e) {
+      box.style.left = (e.clientX - offsetX) + "px";
+      box.style.top = (e.clientY - offsetY) + "px";
     }
 
-    async function guiLenh(giaTri, tenNut) {
-      datTrangThai("busy", `Đang gửi ${giaTri} (${tenNut})...`);
-
-      try {
-        const res = await fetch(FIREBASE_LED_URL, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(giaTri)
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data?.error || `HTTP ${res.status}`);
-        }
-
-        datTrangThai("ok", `Thành công: led = ${data} (${tenNut})`);
-      } catch (err) {
-        datTrangThai("err", `Lỗi gửi lệnh: ${err.message}`);
-        console.error(err);
-      }
+    function up() {
+      document.removeEventListener("mousemove", move);
+      document.removeEventListener("mouseup", up);
     }
-  </script>
+
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", up);
+  });
+}
+
+function createError() {
+  if (!running) return;
+
+  const box = document.createElement("div");
+  box.className = "box";
+
+  box.style.left = Math.random() * (window.innerWidth - 240) + "px";
+  box.style.top = Math.random() * (window.innerHeight - 140) + "px";
+
+  box.innerHTML = `
+    <div class="title">System Error</div>
+    <div class="content">Unexpected failure detected!</div>
+    <div class="btn">OK</div>
+  `;
+
+  makeDraggable(box, box.querySelector(".title"));
+
+  box.querySelector(".btn").onclick = () => {
+    box.remove();
+    for (let i = 0; i < 2; i++) createError();
+  };
+
+  document.body.appendChild(box);
+
+  try {
+    new Audio("https://www.soundjay.com/button/beep-07.wav").play();
+  } catch(e){}
+}
+
+function startSpam() {
+  if (!running) return;
+  createError();
+  speed *= 0.95;
+  setTimeout(startSpam, speed);
+}
+
+startSpam();
+
+// sau 10s → sập
+setTimeout(() => {
+  running = false;
+  document.querySelectorAll(".box").forEach(b => b.remove());
+  document.getElementById("crash").style.display = "block";
+}, 10000);
+</script>
+
 </body>
 </html>
